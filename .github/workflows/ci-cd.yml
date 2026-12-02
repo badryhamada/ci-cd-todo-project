@@ -75,6 +75,7 @@ jobs:
       - name: Install Vercel CLI
         run: npm install --global vercel
 
+
       - name: Deploy to Vercel
         env:
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
@@ -84,13 +85,17 @@ jobs:
           DEPLOYMENT_OUTPUT=$(vercel deploy --prebuilt --prod --token="$VERCEL_TOKEN" 2>&1)
           echo "$DEPLOYMENT_OUTPUT"
 
-          DEPLOYMENT_URL=$(echo "$DEPLOYMENT_OUTPUT" | grep -oE 'Production: https://[^[:space:]]+' | tail -n 1 | sed 's/Production: //')
+          DEPLOYMENT_URL=$(echo "$DEPLOYMENT_OUTPUT" | grep -oE 'Aliased[[:space:]]+https://[^[:space:]]+' | tail -n 1 | awk '{print $NF}')
 
           if [ -z "$DEPLOYMENT_URL" ]; then
-            echo "Could not find Production URL"
+            echo "Could not find Aliased Production URL"
             exit 1
           fi
 
-          echo "## Deployment Successful" >> "$GITHUB_STEP_SUMMARY"
-          echo "" >> "$GITHUB_STEP_SUMMARY"
-          echo "Production URL: [$DEPLOYMENT_URL]($DEPLOYMENT_URL)" >> "$GITHUB_STEP_SUMMARY"
+          {
+            echo "## Deployment Successful"
+            echo ""
+            echo "Production URL: [$DEPLOYMENT_URL]($DEPLOYMENT_URL)"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          echo "Production URL: $DEPLOYMENT_URL"
