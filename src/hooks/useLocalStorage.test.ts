@@ -27,7 +27,7 @@ describe('useLocalStorage hook', () => {
 
         const [updatedValue] = result.current;
 
-        expect(updatedValue).toBe('updated');
+        expect(updatedValue).toBe('updatedd');
         expect(localStorage.getItem(KEY)).toBe(JSON.stringify('updated'));
     });
 
